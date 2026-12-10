@@ -21,7 +21,7 @@ jobs:
           node-version: 24
           cache: npm
 
-      - name: Build
+      - name: Install dependencies
         run: npm ci
 
       - name: Lint
@@ -29,6 +29,9 @@ jobs:
 
       - name: Format
         run: npm run format:fix
+
+      - name: DB preparation
+        run: npm run db:prepare
 
       - name: Tests
         run: npm run test
