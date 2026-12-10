@@ -25,13 +25,13 @@ jobs:
         run: npm ci
 
       - name: Lint
-        run: npm run lint:fix
+        run: npm run lint
 
       - name: Format
-        run: npm run format:fix
+        run: npm run format
 
       - name: DB preparation
-        run: npm run db:prepare
+        run: npx prisma generate
 
       - name: Tests
         run: npm run test
