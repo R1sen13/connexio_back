@@ -36,19 +36,9 @@ Connexio is being built to turn scattered information into a connected, personal
 
 ## Tech Stack
 
-### Made with
+### Made with:
 
-- NestJS
-- TypeScript
-- PostgreSQL
-- Prisma
-- Redis
-
-### Also mentioned
-
-- JWT authentication
-- Argon2 password hashing
-- Swagger API documentation
+![Made with](https://skillicons.dev/icons?i=nestjs,typescript,postgresql,redis)
 
 ---
 
