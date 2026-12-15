@@ -1,82 +1,31 @@
 # Connexio Backend
 
-Серверная часть Connexio — API для приложения, в котором можно хранить заметки, документы и конспекты, связывать их между собой, организовывать под себя, выгружать и делиться ими.
+> Powering a connected workspace for your knowledge.
 
-## Сейчас реализовано
+The API foundation for Connexio, an application for notes, documents and study materials that can be linked, organized, exported and shared.
 
-- NestJS API с глобальной валидацией DTO;
-- регистрация и вход по email и паролю;
-- хэширование паролей через Argon2;
-- access/refresh JWT в `httpOnly` cookies;
-- refresh-сессии в Redis;
-- PostgreSQL и Prisma;
-- профиль текущего пользователя;
-- Swagger-документация.
+---
 
-## Планируемые модули
+## Overview
 
-- заметки и документы с версиями и статусами публикации;
-- папки, теги и пользовательские рабочие пространства;
-- граф связей между материалами;
-- экспорт в Markdown/PDF и импорт документов;
-- публичные ссылки и совместный доступ;
-- поиск по содержимому.
+Connexio aims to bring personal knowledge into one flexible space. Materials should be easy to create, connect and organize around each user's workflow.
 
-## Стек
+The backend currently provides the authentication foundation for entering that workspace securely.
 
-- NestJS + TypeScript;
-- PostgreSQL + Prisma;
-- Redis;
-- JWT, cookie-parser и Argon2;
-- Swagger.
+## Features
 
-## Переменные окружения
+### Implemented
 
-Скопируйте `.env.example` в `.env` и заполните значения:
+- User registration and sign in by email and password.
+- Cookie-based authentication sessions.
+- Profile access for authenticated users.
+- API validation for authentication requests.
 
-```env
-NODE=development
-PORT=3000
+### Product vision
 
-POSTGRES_DB=connexio
-POSTGRES_USER=postgres
-POSTGRES_PASSWORD=postgres
-DATABASE_URL=postgresql://postgres:postgres@localhost:5432/connexio
+- Store notes, documents and study summaries.
+- Link related materials and build a personal knowledge graph.
+- Organize content with folders, tags and custom workspaces.
+- Export content and share selected materials with others.
 
-REDIS_URL=redis://localhost:6379
-
-JWT_ACCESS_SECRET=change-me-access
-JWT_REFRESH_SECRET=change-me-refresh
-JWT_ACCESS_EXP=900
-JWT_REFRESH_EXP=2592000
-```
-
-## Локальный запуск
-
-Установите зависимости и запустите PostgreSQL/Redis. Для docker-окружения используйте `compose.yaml` и файл `.env.docker`.
-
-```bash
-npm install
-npm run db:generate
-npm run db:migrate:dev
-npm run start:dev
-```
-
-Swagger доступен по адресу `http://localhost:3000/api/docs`.
-
-Проверки:
-
-```bash
-npm run check
-npm run build
-```
-
-## API авторизации
-
-- `POST /api/auth/register` — регистрация;
-- `POST /api/auth/login` — вход;
-- `POST /api/auth/refresh` — обновление токенов;
-- `POST /api/auth/logout` — выход;
-- `GET /api/auth/me` — профиль текущего пользователя.
-
-В production глобальный префикс `api` отключается настройкой приложения, поэтому учитывайте это при конфигурации reverse proxy.
+Connexio is being built to turn scattered information into a connected, personal knowledge base.
