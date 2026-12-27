@@ -8,6 +8,7 @@ import { RedisModule } from './infrastracture/redis/redis.module';
 import { AuthModule } from './app/auth/auth.module';
 import { SecurityModule } from './common/security/security.module';
 import { DocumentsModule } from './app/documents/docs.module';
+import { TagsModule } from './app/tags/tags.module';
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import { DocumentsModule } from './app/documents/docs.module';
     HealthModule,
     AuthModule,
     DocumentsModule,
+    TagsModule,
   ],
 })
 export class AppModule {}
