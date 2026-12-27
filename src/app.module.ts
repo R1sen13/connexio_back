@@ -7,6 +7,7 @@ import { PrismaModule } from './infrastracture/prisma/prisma.module';
 import { RedisModule } from './infrastracture/redis/redis.module';
 import { AuthModule } from './app/auth/auth.module';
 import { SecurityModule } from './common/security/security.module';
+import { DocumentsModule } from './app/documents/docs.module';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { SecurityModule } from './common/security/security.module';
     SecurityModule,
     HealthModule,
     AuthModule,
+    DocumentsModule,
   ],
 })
 export class AppModule {}
