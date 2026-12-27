@@ -2,7 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { Visibility } from '@prisma/client';
 import type { JsonValue } from '@prisma/client/runtime/client';
 
-class DocumentTagResponse {
+export class DocumentTagResponse {
   @ApiProperty()
   id: string;
 
@@ -11,22 +11,25 @@ class DocumentTagResponse {
 }
 
 export class DocumentResponse {
-  @ApiProperty()
+  @ApiProperty({ description: 'Уникальный идентификатор документа', format: 'uuid' })
   id: string;
 
-  @ApiProperty()
+  @ApiProperty({ description: 'Название документа', example: 'Инструкция по деплою' })
   name: string;
 
-  @ApiProperty()
+  @ApiProperty({ description: 'Краткое описание документа' })
   description: string;
 
-  @ApiProperty({ type: Object })
+  @ApiProperty({
+    type: Object,
+    description: 'Структурированное содержимое документа в формате JSON',
+  })
   body: JsonValue;
 
-  @ApiProperty()
+  @ApiProperty({ enum: Visibility, description: 'Видимость документа' })
   visibility: Visibility;
 
-  @ApiProperty()
+  @ApiProperty({ description: 'ID автора документа', format: 'uuid' })
   authorId: string;
 
   @ApiProperty({ type: [DocumentTagResponse] })
@@ -64,4 +67,17 @@ export class DocumentResponse {
     this.createdAt = doc.createdAt;
     this.updatedAt = doc.updatedAt;
   }
+}
+
+export class DocumentsListResponse {
+  @ApiProperty({ type: [DocumentResponse] })
+  data: DocumentResponse[];
+
+  @ApiProperty({ description: 'Количество доступных документов', example: 10 })
+  count: number;
+}
+
+export class DocumentDeleteResponse {
+  @ApiProperty({ example: true })
+  success: boolean;
 }
