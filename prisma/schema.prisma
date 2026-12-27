@@ -11,6 +11,54 @@ model User {
   email        String @unique()
   passwordHash String
 
+  docs Doc[] @relation("DocAuthor")
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+enum Visibility {
+  PRIVATE
+  PUBLIC
+}
+
+model Doc {
+  id          String     @id @default(uuid())
+  name        String
+  description String
+  body        Json       @default("[]")
+  visibility  Visibility @default(PRIVATE)
+
+  authorId String
+  author   User   @relation("DocAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+
+  tags Tag[]
+
+  outgoingLinks DocLink[] @relation("DocLinkFrom")
+  incomingLinks DocLink[] @relation("DocLinkTo")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([authorId])
+  @@index([visibility, updatedAt])
+}
+
+model Tag {
+  id   String @id @default(uuid())
+  name String @unique
+
+  docs Doc[]
+}
+
+model DocLink {
+  fromDocId String
+  fromDoc   Doc    @relation("DocLinkFrom", fields: [fromDocId], references: [id], onDelete: Cascade)
+  toDocId   String
+  toDoc     Doc    @relation("DocLinkTo", fields: [toDocId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@id([fromDocId, toDocId])
+  @@index([toDocId])
 }
