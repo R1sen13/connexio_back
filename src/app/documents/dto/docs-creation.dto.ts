@@ -1,6 +1,15 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsEnum, IsNotEmpty, IsObject, IsOptional, IsString } from 'class-validator';
-import { Visibility } from '@prisma/client';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Visibility, Prisma } from '@prisma/client';
+import {
+  ArrayUnique,
+  IsArray,
+  IsEnum,
+  IsNotEmpty,
+  IsObject,
+  IsOptional,
+  IsString,
+  IsUUID,
+} from 'class-validator';
 
 export class CreateDoc {
   @ApiProperty()
@@ -15,10 +24,24 @@ export class CreateDoc {
 
   @ApiProperty()
   @IsObject()
-  body: Record<string, unknown>;
+  body: Prisma.InputJsonValue;
 
-  @ApiProperty()
+  @ApiPropertyOptional({ enum: Visibility, default: Visibility.PRIVATE })
   @IsEnum(Visibility)
   @IsOptional()
   visibility?: Visibility;
+
+  @ApiPropertyOptional({ type: [String], description: 'Имена тегов документа' })
+  @IsArray()
+  @ArrayUnique()
+  @IsString({ each: true })
+  @IsOptional()
+  tagNames?: string[];
+
+  @ApiPropertyOptional({ type: [String], description: 'ID документов, на которые ссылаемся' })
+  @IsArray()
+  @ArrayUnique()
+  @IsUUID('4', { each: true })
+  @IsOptional()
+  linkIds?: string[];
 }

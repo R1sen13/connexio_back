@@ -1,8 +1,9 @@
-import { Body, Controller, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
 import { DocumentsService } from './docs.service';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { ReqUserId } from '../../common/decorators/request-user.decorator';
 import { CreateDoc } from './dto/docs-creation.dto';
+import { UpdateDoc } from './dto/docs-update.dto';
 
 @UseGuards(JwtAuthGuard)
 @Controller('docs')
@@ -15,8 +16,8 @@ export class DocumentsController {
   }
 
   @Post()
-  addDoc(@Body() doc: CreateDoc) {
-    return this.documentsService.addDoc(doc);
+  addDoc(@ReqUserId() userId: string, @Body() doc: CreateDoc) {
+    return this.documentsService.addDoc(userId, doc);
   }
 
   @Get(':id')
@@ -25,7 +26,12 @@ export class DocumentsController {
   }
 
   @Patch(':id')
-  updateDocById(@Param('id') id: string) {
-    return this.documentsService.updateDocById(id);
+  updateDocById(@ReqUserId() userId: string, @Param('id') id: string, @Body() doc: UpdateDoc) {
+    return this.documentsService.updateDocById(userId, id, doc);
+  }
+
+  @Delete(':id')
+  deleteDocById(@ReqUserId() userId: string, @Param('id') id: string) {
+    return this.documentsService.deleteDocById(userId, id);
   }
 }
