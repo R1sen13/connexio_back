@@ -2,7 +2,12 @@ import { BadRequestException, Injectable, Logger, UnauthorizedException } from '
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../infrastracture/prisma/prisma.service';
 import { RedisService } from '../../infrastracture/redis/redis.service';
-import { AuthenticationDto, RegistrationDto } from './dto/auth-request.dto';
+import {
+  AuthenticationDto,
+  ChangePasswordDto,
+  RegistrationDto,
+  UpdateProfileDto,
+} from './dto/auth-request.dto';
 import { JwtService } from '@nestjs/jwt';
 import { hashData, verifyData } from '../../common/helpers/hash-verify.helper';
 import { createHash, randomUUID } from 'node:crypto';
@@ -169,6 +174,83 @@ export class AuthService {
     }
 
     return new ProfileResponse(user);
+  }
+
+  async updateProfile(userId: string, data: UpdateProfileDto) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+    });
+
+    if (!user) {
+      throw new UnauthorizedException('User is not authorized');
+    }
+
+    const email = data.email?.trim();
+    const nickname = data.nickname?.trim();
+
+    if (!email && !nickname) {
+      throw new BadRequestException('Nothing to update');
+    }
+
+    const occupied = await this.prisma.user.findFirst({
+      where: {
+        AND: [
+          { id: { not: userId } },
+          {
+            OR: [...(email ? [{ email }] : []), ...(nickname ? [{ nickname }] : [])],
+          },
+        ],
+      },
+    });
+
+    if (occupied) {
+      throw new BadRequestException('Email or nickname already exists');
+    }
+
+    try {
+      const updatedUser = await this.prisma.user.update({
+        where: { id: userId },
+        data: {
+          ...(email ? { email } : {}),
+          ...(nickname ? { nickname } : {}),
+        },
+      });
+
+      return new ProfileResponse(updatedUser);
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        throw new BadRequestException('Email or nickname already exists');
+      }
+
+      throw error;
+    }
+  }
+
+  async changePassword(userId: string, data: ChangePasswordDto) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+    });
+
+    if (!user) {
+      throw new UnauthorizedException('User is not authorized');
+    }
+
+    if (!(await verifyData(user.passwordHash, data.password))) {
+      throw new BadRequestException('Current password is incorrect');
+    }
+
+    if (data.password === data.newPassword) {
+      throw new BadRequestException('New password must be different');
+    }
+
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: {
+        passwordHash: await hashData(data.newPassword),
+      },
+    });
+
+    return { success: true };
   }
 
   async generateTokens(userId: string, sessionId: string) {
