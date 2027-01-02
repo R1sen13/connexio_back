@@ -17,7 +17,7 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { AuthService } from './auth.service';
-import { AuthenticationDto } from './dto/auth-request.dto';
+import { AuthenticationDto, RegistrationDto } from './dto/auth-request.dto';
 import { AuthSuccessResponse, ProfileResponse } from './dto/auth-response.dto';
 import type { Response, Request } from 'express';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
@@ -82,7 +82,7 @@ export class AuthController {
     type: AuthSuccessResponse,
   })
   @ApiBadRequestResponse({ description: 'Некорректные данные или email уже занят.' })
-  async register(@Body() data: AuthenticationDto, @Res({ passthrough: true }) res: Response) {
+  async register(@Body() data: RegistrationDto, @Res({ passthrough: true }) res: Response) {
     const authPath = process.env.NODE_ENV === 'production' ? '/auth' : '/api/auth';
     res.clearCookie('access_token', {
       path: '/',

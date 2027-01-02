@@ -1,4 +1,4 @@
-import { IsDateString, IsEmail, IsNotEmpty, IsUUID } from 'class-validator';
+import { IsDateString, IsEmail, IsNotEmpty, IsString, IsUUID } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class AuthSuccessResponse {
@@ -27,6 +27,14 @@ export class ProfileResponse {
   email: string;
 
   @ApiProperty({
+    example: 'admin',
+    description: 'Ник пользователя',
+  })
+  @IsString()
+  @IsNotEmpty()
+  nickname: string;
+
+  @ApiProperty({
     example: '2026-11-15T12:00:00.000Z',
     description: 'Дата регистрации пользователя',
     type: String,
@@ -36,9 +44,10 @@ export class ProfileResponse {
   @IsNotEmpty()
   createdAt: Date;
 
-  constructor(user: { id: string; email: string; createdAt: Date }) {
+  constructor(user: { id: string; email: string; nickname: string; createdAt: Date }) {
     this.id = user.id;
     this.email = user.email;
+    this.nickname = user.nickname;
     this.createdAt = new Date(user.createdAt);
   }
 }

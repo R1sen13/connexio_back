@@ -12,6 +12,7 @@ describe('AuthService', () => {
   const prismaMock = {
     user: {
       findUnique: jest.fn(),
+      findFirst: jest.fn(),
       create: jest.fn(),
     },
   };
@@ -66,11 +67,12 @@ describe('AuthService', () => {
   });
 
   it('registers a new user and creates tokens', async () => {
-    prismaMock.user.findUnique.mockResolvedValue(null);
+    prismaMock.user.findFirst.mockResolvedValue(null);
 
     prismaMock.user.create.mockResolvedValue({
       id: 'user-id',
       email: 'admin@gmail.com',
+      nickname: 'admin',
       passwordHash: 'hashed-password',
       createdAt: new Date(),
       updatedAt: new Date(),
@@ -81,6 +83,7 @@ describe('AuthService', () => {
     const result = await service.register({
       email: 'admin@gmail.com',
       password: 'password',
+      nickname: 'admin',
     });
 
     expect(result).toEqual({
@@ -93,9 +96,10 @@ describe('AuthService', () => {
   });
 
   it('rejects registration when email is already occupied', async () => {
-    prismaMock.user.findUnique.mockResolvedValue({
+    prismaMock.user.findFirst.mockResolvedValue({
       id: 'user-id',
       email: 'admin@gmail.com',
+      nickname: 'admin',
       passwordHash: 'hashed-password',
       createdAt: new Date(),
       updatedAt: new Date(),
@@ -105,12 +109,34 @@ describe('AuthService', () => {
       service.register({
         email: 'admin@gmail.com',
         password: 'password',
+        nickname: 'admin',
       }),
-    ).rejects.toThrow('Authentication error! Try again');
+    ).rejects.toThrow('Email or nickname already exists');
 
     expect(prismaMock.user.create).not.toHaveBeenCalled();
     expect(redisMock.getClient).not.toHaveBeenCalled();
     expect(jwtMock.signAsync).not.toHaveBeenCalled();
+  });
+
+  it('rejects registration when nickname is already occupied', async () => {
+    prismaMock.user.findFirst.mockResolvedValue({
+      id: 'other-user-id',
+      email: 'other@gmail.com',
+      nickname: 'admin',
+      passwordHash: 'hashed-password',
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+
+    await expect(
+      service.register({
+        email: 'new@gmail.com',
+        password: 'password',
+        nickname: 'admin',
+      }),
+    ).rejects.toThrow('Email or nickname already exists');
+
+    expect(prismaMock.user.create).not.toHaveBeenCalled();
   });
 
   it('logins an existing user', async () => {
@@ -119,6 +145,7 @@ describe('AuthService', () => {
     prismaMock.user.findUnique.mockResolvedValue({
       id: 'user-id',
       email: 'admin@gmail.com',
+      nickname: 'admin',
       passwordHash,
       createdAt: new Date(),
       updatedAt: new Date(),
@@ -141,6 +168,7 @@ describe('AuthService', () => {
     prismaMock.user.findUnique.mockResolvedValue({
       id: 'user-id',
       email: 'admin@gmail.com',
+      nickname: 'admin',
       passwordHash: 'hashedPassword',
       createdAt: new Date(3600 * 24 * 1000),
       updatedAt: new Date(),
@@ -151,6 +179,7 @@ describe('AuthService', () => {
     expect(result).toEqual({
       id: 'user-id',
       email: 'admin@gmail.com',
+      nickname: 'admin',
       createdAt: new Date(3600 * 24 * 1000),
     });
   });

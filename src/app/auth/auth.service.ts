@@ -1,7 +1,8 @@
 import { BadRequestException, Injectable, Logger, UnauthorizedException } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../infrastracture/prisma/prisma.service';
 import { RedisService } from '../../infrastracture/redis/redis.service';
-import { AuthenticationDto } from './dto/auth-request.dto';
+import { AuthenticationDto, RegistrationDto } from './dto/auth-request.dto';
 import { JwtService } from '@nestjs/jwt';
 import { hashData, verifyData } from '../../common/helpers/hash-verify.helper';
 import { createHash, randomUUID } from 'node:crypto';
@@ -37,25 +38,39 @@ export class AuthService {
     return this.createAuthSession(user.id);
   }
 
-  async register(data: AuthenticationDto) {
+  async register(data: RegistrationDto) {
     const { email, password } = data;
+    const nickname = data.nickname.trim();
 
-    const occupied = await this.prisma.user.findUnique({
-      where: { email },
+    const occupied = await this.prisma.user.findFirst({
+      where: {
+        OR: [{ email }, { nickname }],
+      },
     });
 
     if (occupied) {
-      throw new BadRequestException('Authentication error! Try again');
+      throw new BadRequestException('Email or nickname already exists');
     }
 
     const hashedPassword = await hashData(password);
 
-    const user = await this.prisma.user.create({
-      data: {
-        email,
-        passwordHash: hashedPassword,
-      },
-    });
+    let user;
+
+    try {
+      user = await this.prisma.user.create({
+        data: {
+          email,
+          nickname,
+          passwordHash: hashedPassword,
+        },
+      });
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        throw new BadRequestException('Email or nickname already exists');
+      }
+
+      throw error;
+    }
 
     this.logger.debug(`Registered user: ${user.id}`);
 
