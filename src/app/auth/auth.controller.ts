@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  Patch,
   Post,
   Req,
   Res,
@@ -17,7 +18,12 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { AuthService } from './auth.service';
-import { AuthenticationDto, RegistrationDto } from './dto/auth-request.dto';
+import {
+  AuthenticationDto,
+  ChangePasswordDto,
+  RegistrationDto,
+  UpdateProfileDto,
+} from './dto/auth-request.dto';
 import { AuthSuccessResponse, ProfileResponse } from './dto/auth-response.dto';
 import type { Response, Request } from 'express';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
@@ -194,5 +200,31 @@ export class AuthController {
   @ApiUnauthorizedResponse({ description: 'Access token отсутствует, недействителен или истёк.' })
   async profile(@ReqUserId() userId: string) {
     return this.authService.profile(userId);
+  }
+
+  @Patch('me')
+  @UseGuards(JwtAuthGuard)
+  @ApiCookieAuth('access_token')
+  @ApiOperation({
+    summary: 'Изменить профиль пользователя',
+    description: 'Обновляет nickname и/или email текущего пользователя.',
+  })
+  @ApiOkResponse({ description: 'Профиль обновлён.', type: ProfileResponse })
+  @ApiBadRequestResponse({ description: 'Email или nickname уже заняты.' })
+  async updateProfile(@ReqUserId() userId: string, @Body() data: UpdateProfileDto) {
+    return this.authService.updateProfile(userId, data);
+  }
+
+  @Patch('password')
+  @UseGuards(JwtAuthGuard)
+  @ApiCookieAuth('access_token')
+  @ApiOperation({
+    summary: 'Изменить пароль',
+    description: 'Проверяет текущий пароль и сохраняет новый пароль пользователя.',
+  })
+  @ApiOkResponse({ description: 'Пароль изменён.', type: AuthSuccessResponse })
+  @ApiBadRequestResponse({ description: 'Текущий пароль неверен.' })
+  async changePassword(@ReqUserId() userId: string, @Body() data: ChangePasswordDto) {
+    return this.authService.changePassword(userId, data);
   }
 }

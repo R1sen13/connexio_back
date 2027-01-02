@@ -14,6 +14,7 @@ describe('AuthService', () => {
       findUnique: jest.fn(),
       findFirst: jest.fn(),
       create: jest.fn(),
+      update: jest.fn(),
     },
   };
 
@@ -188,6 +189,98 @@ describe('AuthService', () => {
     prismaMock.user.findUnique.mockResolvedValue(null);
 
     await expect(service.profile('user-id')).rejects.toThrow('User is not authorized');
+  });
+
+  it('updates profile information', async () => {
+    const user = {
+      id: 'user-id',
+      email: 'admin@gmail.com',
+      nickname: 'admin',
+      passwordHash: 'hashed-password',
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    const updatedUser = { ...user, email: 'new@gmail.com', nickname: 'new-admin' };
+
+    prismaMock.user.findUnique.mockResolvedValue(user);
+    prismaMock.user.findFirst.mockResolvedValue(null);
+    prismaMock.user.update.mockResolvedValue(updatedUser);
+
+    const result = await service.updateProfile('user-id', {
+      email: 'new@gmail.com',
+      nickname: 'new-admin',
+    });
+
+    expect(result).toEqual({
+      id: 'user-id',
+      email: 'new@gmail.com',
+      nickname: 'new-admin',
+      createdAt: updatedUser.createdAt,
+    });
+    expect(prismaMock.user.update).toHaveBeenCalled();
+  });
+
+  it('rejects profile information already used by another user', async () => {
+    prismaMock.user.findUnique.mockResolvedValue({
+      id: 'user-id',
+      email: 'admin@gmail.com',
+      nickname: 'admin',
+      passwordHash: 'hashed-password',
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+    prismaMock.user.findFirst.mockResolvedValue({ id: 'another-user' });
+
+    await expect(
+      service.updateProfile('user-id', {
+        email: 'used@gmail.com',
+        nickname: 'used-name',
+      }),
+    ).rejects.toThrow('Email or nickname already exists');
+
+    expect(prismaMock.user.update).not.toHaveBeenCalled();
+  });
+
+  it('changes password after verifying the current password', async () => {
+    const passwordHash = await hashData('old-password');
+
+    prismaMock.user.findUnique.mockResolvedValue({
+      id: 'user-id',
+      email: 'admin@gmail.com',
+      nickname: 'admin',
+      passwordHash,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+    prismaMock.user.update.mockResolvedValue({});
+
+    const result = await service.changePassword('user-id', {
+      password: 'old-password',
+      newPassword: 'new-password',
+    });
+
+    expect(result).toEqual({ success: true });
+    expect(prismaMock.user.update).toHaveBeenCalled();
+  });
+
+  it('rejects password changes with an incorrect current password', async () => {
+    prismaMock.user.findUnique.mockResolvedValue({
+      id: 'user-id',
+      email: 'admin@gmail.com',
+      nickname: 'admin',
+      passwordHash: await hashData('old-password'),
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+
+    await expect(
+      service.changePassword('user-id', {
+        password: 'wrong-password',
+        newPassword: 'new-password',
+      }),
+    ).rejects.toThrow('Current password is incorrect');
+
+    expect(prismaMock.user.update).not.toHaveBeenCalled();
   });
 
   it('rotates refresh session', async () => {
