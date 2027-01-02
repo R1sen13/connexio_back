@@ -26,6 +26,7 @@ async function bootstrap() {
       'http://192.168.56.1:5173',
       'http://192.168.0.14:5173',
       'http://172.21.112.1:5173',
+      'http://10.6.7.1:5173',
     ],
     credentials: true,
   });
